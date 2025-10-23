@@ -8,6 +8,7 @@ srcDirs:
   - Middlewares
   - Drivers
   - USB_DEVICE
+  - User
 virtualFolder:
   name: <virtual_root>
   files: []
@@ -33,6 +34,7 @@ targets:
         - Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc
         - Drivers/CMSIS/Device/ST/STM32F4xx/Include
         - Drivers/CMSIS/Include
+        - User
       libList: []
     excludeList: []
     toolchain: GCC
