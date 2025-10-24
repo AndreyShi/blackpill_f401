@@ -5,6 +5,9 @@
 
 extern osThreadId_t led_taskHandle;
 extern osThreadId_t button_taskHandle;
+/*
+TODO реализовать функцию отрабоки дребезка при отпускании максимальный дребезг 700 мкс
+*/
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
@@ -14,6 +17,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
             { vTaskNotifyGiveFromISR(button_taskHandle, &xHigherPriorityTaskWoken);}
         if(led_taskHandle != NULL)
             { vTaskNotifyGiveFromISR(led_taskHandle, &xHigherPriorityTaskWoken);}
+        HAL_GPIO_WritePin(debug_out_GPIO_Port, debug_out_Pin, true);
         portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
     }
 }

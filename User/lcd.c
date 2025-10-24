@@ -36,11 +36,11 @@ void upd_lcd(void){
 void lcd_task_func(void *argument){
 
     signed char t = 0;
-
+    TickType_t xLastWakeTime = xTaskGetTickCount();
     while(1){
         print_lcd(0,2,"t: %-4d",t++);
-        upd_lcd();
-        osDelay(100);
+        upd_lcd(); //18ms на скорости I2C 1MHz 
+        vTaskDelayUntil( &xLastWakeTime, pdMS_TO_TICKS( 100 ) ); // Стабильный период 100ms
     }
 }
 

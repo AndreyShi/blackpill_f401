@@ -62,6 +62,8 @@ void Error_Handler(void);
 #define INT_button_Pin GPIO_PIN_0
 #define INT_button_GPIO_Port GPIOA
 #define INT_button_EXTI_IRQn EXTI0_IRQn
+#define debug_out_Pin GPIO_PIN_1
+#define debug_out_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 
