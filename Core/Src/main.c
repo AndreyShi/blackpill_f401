@@ -325,14 +325,13 @@ __weak void lcd_task_func(void *argument)
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
-  int t = 0;
+  signed char t = 0;
   /* Infinite loop */
   for(;;)
   {
-    print_lcd(0,2,"t: %d",t);
+    print_lcd(0,2,"t: %-4d",t++);
     upd_lcd();
-    osDelay(1000);
-    t++;
+    osDelay(100);
   }
   /* USER CODE END 5 */
 }

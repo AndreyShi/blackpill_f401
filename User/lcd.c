@@ -13,6 +13,7 @@ void init_lcd(void){
     OLED_FlipHorizontal(&oled,1);
     OLED_FlipVertical(&oled, 1);
     OLED_InvertColors(&oled, true);
+    OLED_Clear(&oled);
 }
 
 void print_lcd(int x, int y, const char *format, ...){
