@@ -1,10 +1,27 @@
 #include "button.h"
 #include "main.h"
 #include "user.h"
+#include "cmsis_os.h"
+
+extern osThreadId_t led_taskHandle;
+extern osThreadId_t button_taskHandle;
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
+    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+
     if(GPIO_Pin == INT_button_Pin){
-        HAL_GPIO_TogglePin(blue_LED_GPIO_Port,blue_LED_Pin);
-        printf("Hello from GPIO callback\n");
+        if(button_taskHandle != NULL)
+            { vTaskNotifyGiveFromISR(button_taskHandle, &xHigherPriorityTaskWoken);}
+        if(led_taskHandle != NULL)
+            { vTaskNotifyGiveFromISR(led_taskHandle, &xHigherPriorityTaskWoken);}
+        portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+    }
+}
+
+void button_task_func(void *argument){
+    
+    while(1){
+        ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
+        print_terminal("button pressed\n");
     }
 }

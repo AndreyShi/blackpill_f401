@@ -18,6 +18,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "cmsis_os.h"
 #include "usb_device.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -26,6 +27,7 @@
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
+typedef StaticTask_t osStaticThreadDef_t;
 /* USER CODE BEGIN PTD */
 
 /* USER CODE END PTD */
@@ -43,6 +45,42 @@
 /* Private variables ---------------------------------------------------------*/
 I2C_HandleTypeDef hi2c1;
 
+/* Definitions for lcd_task */
+osThreadId_t lcd_taskHandle;
+uint32_t lcd_taskBuffer[ 128 ];
+osStaticThreadDef_t lcd_taskControlBlock;
+const osThreadAttr_t lcd_task_attributes = {
+  .name = "lcd_task",
+  .cb_mem = &lcd_taskControlBlock,
+  .cb_size = sizeof(lcd_taskControlBlock),
+  .stack_mem = &lcd_taskBuffer[0],
+  .stack_size = sizeof(lcd_taskBuffer),
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definitions for button_task */
+osThreadId_t button_taskHandle;
+uint32_t button_taskBuffer[ 128 ];
+osStaticThreadDef_t button_taskControlBlock;
+const osThreadAttr_t button_task_attributes = {
+  .name = "button_task",
+  .cb_mem = &button_taskControlBlock,
+  .cb_size = sizeof(button_taskControlBlock),
+  .stack_mem = &button_taskBuffer[0],
+  .stack_size = sizeof(button_taskBuffer),
+  .priority = (osPriority_t) osPriorityLow,
+};
+/* Definitions for led_task */
+osThreadId_t led_taskHandle;
+uint32_t led_taskBuffer[ 128 ];
+osStaticThreadDef_t led_taskControlBlock;
+const osThreadAttr_t led_task_attributes = {
+  .name = "led_task",
+  .cb_mem = &led_taskControlBlock,
+  .cb_size = sizeof(led_taskControlBlock),
+  .stack_mem = &led_taskBuffer[0],
+  .stack_size = sizeof(led_taskBuffer),
+  .priority = (osPriority_t) osPriorityLow,
+};
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -51,6 +89,10 @@ I2C_HandleTypeDef hi2c1;
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_I2C1_Init(void);
+void lcd_task_func(void *argument);
+extern void button_task_func(void *argument);
+extern void led_task_func(void *argument);
+
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -89,13 +131,52 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_I2C1_Init();
-  MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 2 */
   
   print_lcd(5,1,"Hello");
-  upd_lcd();
   /* USER CODE END 2 */
 
+  /* Init scheduler */
+  osKernelInitialize();
+
+  /* USER CODE BEGIN RTOS_MUTEX */
+  /* add mutexes, ... */
+  /* USER CODE END RTOS_MUTEX */
+
+  /* USER CODE BEGIN RTOS_SEMAPHORES */
+  /* add semaphores, ... */
+  /* USER CODE END RTOS_SEMAPHORES */
+
+  /* USER CODE BEGIN RTOS_TIMERS */
+  /* start timers, add new ones, ... */
+  /* USER CODE END RTOS_TIMERS */
+
+  /* USER CODE BEGIN RTOS_QUEUES */
+  /* add queues, ... */
+  /* USER CODE END RTOS_QUEUES */
+
+  /* Create the thread(s) */
+  /* creation of lcd_task */
+  lcd_taskHandle = osThreadNew(lcd_task_func, NULL, &lcd_task_attributes);
+
+  /* creation of button_task */
+  button_taskHandle = osThreadNew(button_task_func, NULL, &button_task_attributes);
+
+  /* creation of led_task */
+  led_taskHandle = osThreadNew(led_task_func, NULL, &led_task_attributes);
+
+  /* USER CODE BEGIN RTOS_THREADS */
+  /* add threads, ... */
+  /* USER CODE END RTOS_THREADS */
+
+  /* USER CODE BEGIN RTOS_EVENTS */
+  /* add events, ... */
+  /* USER CODE END RTOS_EVENTS */
+
+  /* Start scheduler */
+  osKernelStart();
+
+  /* We should never get here as control is now taken by the scheduler */
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
@@ -221,7 +302,7 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_Init(INT_button_GPIO_Port, &GPIO_InitStruct);
 
   /* EXTI interrupt init*/
-  HAL_NVIC_SetPriority(EXTI0_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(EXTI0_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(EXTI0_IRQn);
 
 /* USER CODE BEGIN MX_GPIO_Init_2 */
@@ -231,6 +312,48 @@ static void MX_GPIO_Init(void)
 /* USER CODE BEGIN 4 */
 
 /* USER CODE END 4 */
+
+/* USER CODE BEGIN Header_lcd_task_func */
+/**
+  * @brief  Function implementing the lcd_task thread.
+  * @param  argument: Not used
+  * @retval None
+  */
+/* USER CODE END Header_lcd_task_func */
+__weak void lcd_task_func(void *argument)
+{
+  /* init code for USB_DEVICE */
+  MX_USB_DEVICE_Init();
+  /* USER CODE BEGIN 5 */
+  /* Infinite loop */
+  for(;;)
+  {
+    upd_lcd();
+    osDelay(100);
+  }
+  /* USER CODE END 5 */
+}
+
+/**
+  * @brief  Period elapsed callback in non blocking mode
+  * @note   This function is called  when TIM2 interrupt took place, inside
+  * HAL_TIM_IRQHandler(). It makes a direct call to HAL_IncTick() to increment
+  * a global variable "uwTick" used as application time base.
+  * @param  htim : TIM handle
+  * @retval None
+  */
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+  /* USER CODE BEGIN Callback 0 */
+
+  /* USER CODE END Callback 0 */
+  if (htim->Instance == TIM2) {
+    HAL_IncTick();
+  }
+  /* USER CODE BEGIN Callback 1 */
+
+  /* USER CODE END Callback 1 */
+}
 
 /**
   * @brief  This function is executed in case of error occurrence.
