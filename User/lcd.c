@@ -37,6 +37,8 @@ void lcd_task_func(void *argument){
 
     signed char t = 0;
     TickType_t xLastWakeTime = xTaskGetTickCount();
+    init_lcd();
+    
     while(1){
         print_lcd(0,2,"t: %-4d",t++);
         upd_lcd(); //18ms на скорости I2C 1MHz 
