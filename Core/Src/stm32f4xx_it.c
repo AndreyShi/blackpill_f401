@@ -91,6 +91,8 @@ void HardFault_Handler(void)
   while (1)
   {
     /* USER CODE BEGIN W1_HardFault_IRQn 0 */
+    DWT_Delay(0.5);
+    HAL_GPIO_TogglePin(blue_LED_GPIO_Port, blue_LED_Pin);
     /* USER CODE END W1_HardFault_IRQn 0 */
   }
 }
