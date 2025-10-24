@@ -59,7 +59,7 @@ void DWT_Delay(float seconds)
     }
 }
 
-void print_user(const char *format, ...) {
+void print_terminal(const char *format, ...) {
   char buffer[128]; // Подберите размер под ваши нужды
   va_list args;
   
@@ -68,10 +68,7 @@ void print_user(const char *format, ...) {
   va_end(args);
   
   if (len > 0) {
-#ifdef HAL_PCD_MODULE_ENABLED
     CDC_Transmit_FS((uint8_t *)buffer, len);
-#elif HAL_UART_MODULE_ENABLED
-    HAL_UART_Transmit(DEBUG_UART_OUT, (uint8_t *)buffer, len, 100);
-#endif
+    //HAL_UART_Transmit(DEBUG_UART_OUT, (uint8_t *)buffer, len, 100);
   }
 }

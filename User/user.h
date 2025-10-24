@@ -11,7 +11,7 @@ extern UART_HandleTypeDef huart1;
 #define DEBUG_UART_OUT   &huart1
 #endif
 
-#define printf print_user
+#define printf print_terminal
 
 #ifdef __cplusplus
 extern "C" {
@@ -23,7 +23,7 @@ float get_stm_VDDA(ADC_HandleTypeDef *hadc);
 #endif
 void DWT_Init(void);
 void DWT_Delay(float seconds);
-void print_user(const char *format, ...);
+void print_terminal(const char *format, ...);
 
 
 #ifdef __cplusplus

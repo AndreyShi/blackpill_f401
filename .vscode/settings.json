@@ -8,6 +8,7 @@
         "stm32f4xx_hal_pcd.h": "c",
         "usbd_ioreq.h": "c",
         "usbd_cdc_if.h": "c",
-        "user.h": "c"
+        "user.h": "c",
+        "ssd1306.h": "c"
     }
 }
