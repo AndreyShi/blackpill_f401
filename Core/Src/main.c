@@ -55,7 +55,7 @@ const osThreadAttr_t lcd_task_attributes = {
   .cb_size = sizeof(lcd_taskControlBlock),
   .stack_mem = &lcd_taskBuffer[0],
   .stack_size = sizeof(lcd_taskBuffer),
-  .priority = (osPriority_t) osPriorityNormal,
+  .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for button_task */
 osThreadId_t button_taskHandle;
@@ -67,7 +67,7 @@ const osThreadAttr_t button_task_attributes = {
   .cb_size = sizeof(button_taskControlBlock),
   .stack_mem = &button_taskBuffer[0],
   .stack_size = sizeof(button_taskBuffer),
-  .priority = (osPriority_t) osPriorityLow,
+  .priority = (osPriority_t) osPriorityHigh,
 };
 /* Definitions for led_task */
 osThreadId_t led_taskHandle;
@@ -79,7 +79,7 @@ const osThreadAttr_t led_task_attributes = {
   .cb_size = sizeof(led_taskControlBlock),
   .stack_mem = &led_taskBuffer[0],
   .stack_size = sizeof(led_taskBuffer),
-  .priority = (osPriority_t) osPriorityLow,
+  .priority = (osPriority_t) osPriorityHigh,
 };
 /* USER CODE BEGIN PV */
 
@@ -325,11 +325,14 @@ __weak void lcd_task_func(void *argument)
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
+  int t = 0;
   /* Infinite loop */
   for(;;)
   {
+    print_lcd(0,2,"t: %d",t);
     upd_lcd();
-    osDelay(100);
+    osDelay(1000);
+    t++;
   }
   /* USER CODE END 5 */
 }

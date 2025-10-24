@@ -10,6 +10,7 @@ extern I2C_HandleTypeDef hi2c1;
 
 void init_lcd(void){
     OLED_Init(&oled, &hi2c1);
+    OLED_Clear(&oled);
     OLED_FlipHorizontal(&oled,1);
     OLED_FlipVertical(&oled, 1);
     OLED_InvertColors(&oled, true);
