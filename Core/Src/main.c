@@ -45,16 +45,16 @@ typedef StaticTask_t osStaticThreadDef_t;
 /* Private variables ---------------------------------------------------------*/
 I2C_HandleTypeDef hi2c1;
 
-/* Definitions for lcd_task */
-osThreadId_t lcd_taskHandle;
-uint32_t lcd_taskBuffer[ 128 ];
-osStaticThreadDef_t lcd_taskControlBlock;
-const osThreadAttr_t lcd_task_attributes = {
-  .name = "lcd_task",
-  .cb_mem = &lcd_taskControlBlock,
-  .cb_size = sizeof(lcd_taskControlBlock),
-  .stack_mem = &lcd_taskBuffer[0],
-  .stack_size = sizeof(lcd_taskBuffer),
+/* Definitions for CubeMx_task */
+osThreadId_t CubeMx_taskHandle;
+uint32_t CubeMx_taskBuffer[ 128 ];
+osStaticThreadDef_t CubeMx_taskControlBlock;
+const osThreadAttr_t CubeMx_task_attributes = {
+  .name = "CubeMx_task",
+  .cb_mem = &CubeMx_taskControlBlock,
+  .cb_size = sizeof(CubeMx_taskControlBlock),
+  .stack_mem = &CubeMx_taskBuffer[0],
+  .stack_size = sizeof(CubeMx_taskBuffer),
   .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for button_task */
@@ -81,6 +81,18 @@ const osThreadAttr_t led_task_attributes = {
   .stack_size = sizeof(led_taskBuffer),
   .priority = (osPriority_t) osPriorityHigh,
 };
+/* Definitions for lcd_task */
+osThreadId_t lcd_taskHandle;
+uint32_t lcd_taskBuffer[ 128 ];
+osStaticThreadDef_t lcd_taskControlBlock;
+const osThreadAttr_t lcd_task_attributes = {
+  .name = "lcd_task",
+  .cb_mem = &lcd_taskControlBlock,
+  .cb_size = sizeof(lcd_taskControlBlock),
+  .stack_mem = &lcd_taskBuffer[0],
+  .stack_size = sizeof(lcd_taskBuffer),
+  .priority = (osPriority_t) osPriorityNormal,
+};
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -89,9 +101,10 @@ const osThreadAttr_t led_task_attributes = {
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_I2C1_Init(void);
-void lcd_task_func(void *argument);
+void CubeMx_func(void *argument);
 extern void button_task_func(void *argument);
 extern void led_task_func(void *argument);
+extern void lcd_task_func(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -156,14 +169,17 @@ int main(void)
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
-  /* creation of lcd_task */
-  lcd_taskHandle = osThreadNew(lcd_task_func, NULL, &lcd_task_attributes);
+  /* creation of CubeMx_task */
+  CubeMx_taskHandle = osThreadNew(CubeMx_func, NULL, &CubeMx_task_attributes);
 
   /* creation of button_task */
   button_taskHandle = osThreadNew(button_task_func, NULL, &button_task_attributes);
 
   /* creation of led_task */
   led_taskHandle = osThreadNew(led_task_func, NULL, &led_task_attributes);
+
+  /* creation of lcd_task */
+  lcd_taskHandle = osThreadNew(lcd_task_func, NULL, &lcd_task_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -313,25 +329,22 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE END 4 */
 
-/* USER CODE BEGIN Header_lcd_task_func */
+/* USER CODE BEGIN Header_CubeMx_func */
 /**
-  * @brief  Function implementing the lcd_task thread.
+  * @brief  Function implementing the CubeMx_task thread.
   * @param  argument: Not used
   * @retval None
   */
-/* USER CODE END Header_lcd_task_func */
-__weak void lcd_task_func(void *argument)
+/* USER CODE END Header_CubeMx_func */
+void CubeMx_func(void *argument)
 {
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
-  signed char t = 0;
   /* Infinite loop */
   for(;;)
   {
-    print_lcd(0,2,"t: %-4d",t++);
-    upd_lcd();
-    osDelay(100);
+    osDelay(1);
   }
   /* USER CODE END 5 */
 }

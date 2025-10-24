@@ -1,5 +1,6 @@
 #include "lcd.h"
 #include <stdbool.h>
+#include "cmsis_os.h"
 
 #ifndef USE_SSD1306_128x32
 
@@ -26,11 +27,21 @@ void print_lcd(int x, int y, const char *format, ...){
     va_end(args);
 
     OLED_WriteString(0, &oled, y, x, buff);
-
 }
 
 void upd_lcd(void){
     OLED_UpdateScreen(&oled);
+}
+
+void lcd_task_func(void *argument){
+
+    signed char t = 0;
+
+    while(1){
+        print_lcd(0,2,"t: %-4d",t++);
+        upd_lcd();
+        osDelay(100);
+    }
 }
 
 #endif
