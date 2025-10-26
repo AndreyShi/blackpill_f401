@@ -1,5 +1,6 @@
 #include "ssd1306.h"
 #include <stdio.h>
+#include "user.h"
 
 OLED_HandleTypeDef oled;
 
@@ -64,6 +65,7 @@ void OLED_Clear(OLED_HandleTypeDef *oled) {
 }
 
 // Обновление экрана
+int u = 0;
 void OLED_UpdateScreen(OLED_HandleTypeDef *oled) {
     for (uint8_t i = 0; i < 4; i++) {
         OLED_WriteCommand(oled, 0xB0 + i); // Set page address
@@ -71,9 +73,19 @@ void OLED_UpdateScreen(OLED_HandleTypeDef *oled) {
         OLED_WriteCommand(oled, 0x10);     // Set higher column address
         
         for (uint8_t j = 0; j < OLED_WIDTH; j++) {
-            OLED_WriteData(oled, oled->buffer[j + (i * OLED_WIDTH)]);
+            if (u == 0)
+                {OLED_WriteData(oled, ~oled->buffer[j + (i * OLED_WIDTH)]);}
+            else
+                {OLED_WriteData(oled, oled->buffer[j + (i * OLED_WIDTH)]);}
+
+            //DWT_Delay(0.005);
         }
     }
+
+    if( u == 0)
+        {u = 1;}
+    else
+        {u = 1;}
 }
 
 // Установка позиции курсора
@@ -249,7 +261,7 @@ void OLED_WriteString(uint8_t update_src, OLED_HandleTypeDef *oled, uint8_t row,
 
     OLED_SetTextCursor(oled, row, col);
 
-    char buff[20] = {0};
+    char buff[50] = {0};
     va_list args;
     va_start(args, str);
     vsnprintf(buff, sizeof(buff), str, args);
@@ -260,6 +272,16 @@ void OLED_WriteString(uint8_t update_src, OLED_HandleTypeDef *oled, uint8_t row,
     }
     if(update_src == 1){
         OLED_UpdateScreen(oled);
+    }
+}
+
+// Вывод строки
+void OLED_WriteString_light(uint8_t update_src, OLED_HandleTypeDef *oled, uint8_t row, uint8_t col, char *str) {
+
+    OLED_SetTextCursor(oled, row, col);
+    int i = 0;
+    while (str[i]) {
+        OLED_WriteChar(oled, str[i++]);
     }
 }
 

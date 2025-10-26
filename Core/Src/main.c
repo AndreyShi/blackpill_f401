@@ -47,7 +47,7 @@ I2C_HandleTypeDef hi2c1;
 
 /* Definitions for CubeMx_task */
 osThreadId_t CubeMx_taskHandle;
-uint32_t CubeMx_taskBuffer[ 128 ];
+uint32_t CubeMx_taskBuffer[ 512 ];
 osStaticThreadDef_t CubeMx_taskControlBlock;
 const osThreadAttr_t CubeMx_task_attributes = {
   .name = "CubeMx_task",
@@ -55,11 +55,11 @@ const osThreadAttr_t CubeMx_task_attributes = {
   .cb_size = sizeof(CubeMx_taskControlBlock),
   .stack_mem = &CubeMx_taskBuffer[0],
   .stack_size = sizeof(CubeMx_taskBuffer),
-  .priority = (osPriority_t) osPriorityLow,
+  .priority = (osPriority_t) osPriorityRealtime,
 };
 /* Definitions for button_task */
 osThreadId_t button_taskHandle;
-uint32_t button_taskBuffer[ 128 ];
+uint32_t button_taskBuffer[ 512 ];
 osStaticThreadDef_t button_taskControlBlock;
 const osThreadAttr_t button_task_attributes = {
   .name = "button_task",
@@ -71,7 +71,7 @@ const osThreadAttr_t button_task_attributes = {
 };
 /* Definitions for led_task */
 osThreadId_t led_taskHandle;
-uint32_t led_taskBuffer[ 128 ];
+uint32_t led_taskBuffer[ 512 ];
 osStaticThreadDef_t led_taskControlBlock;
 const osThreadAttr_t led_task_attributes = {
   .name = "led_task",
@@ -83,7 +83,7 @@ const osThreadAttr_t led_task_attributes = {
 };
 /* Definitions for lcd_task */
 osThreadId_t lcd_taskHandle;
-uint32_t lcd_taskBuffer[ 128 ];
+uint32_t lcd_taskBuffer[ 1024 ];
 osStaticThreadDef_t lcd_taskControlBlock;
 const osThreadAttr_t lcd_task_attributes = {
   .name = "lcd_task",
@@ -353,7 +353,7 @@ void CubeMx_func(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
+    osDelay(osWaitForever);
   }
   /* USER CODE END 5 */
 }

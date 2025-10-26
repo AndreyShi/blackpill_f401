@@ -14,19 +14,18 @@ void init_lcd(void){
     OLED_FlipHorizontal(&oled,1);
     OLED_FlipVertical(&oled, 1);
     OLED_InvertColors(&oled, true);
-    OLED_Clear(&oled);
 }
 
 void print_lcd(int x, int y, const char *format, ...){
 
-    char buff[20] = {0};
+    char buff[50] = {0};
 
     va_list args;
     va_start(args, format);
     vsnprintf(buff, sizeof(buff), format, args);
     va_end(args);
 
-    OLED_WriteString(0, &oled, y, x, buff);
+    OLED_WriteString_light(0, &oled, y, x, buff);
 }
 
 void upd_lcd(void){
@@ -40,9 +39,12 @@ void lcd_task_func(void *argument){
     init_lcd();
     
     while(1){
-        print_lcd(0,2,"t: %-4d",t++);
+        print_lcd(0,2,"t: %.2f ",(float)t++); 
+        print_lcd(0,3,"s: %4d",uxTaskGetStackHighWaterMark(NULL));
         upd_lcd(); //18ms на скорости I2C 1MHz 
-        vTaskDelayUntil( &xLastWakeTime, pdMS_TO_TICKS( 100 ) ); // Стабильный период 100ms
+        //vTaskDelayUntil( &xLastWakeTime, pdMS_TO_TICKS( 100 ) ); // Стабильный период 100ms
+        //osDelayUntil()
+        osDelay(1);
     }
 }
 
