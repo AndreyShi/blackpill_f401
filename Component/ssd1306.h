@@ -15,8 +15,10 @@
 #define OLED_DATA 0x40
 
 // Размеры дисплея
-#define OLED_WIDTH 128
-#define OLED_HEIGHT 32
+#define OLED_WIDTH  128
+#define OLED_HEIGHT  32
+//#define OLED_WIDTH  320
+//#define OLED_HEIGHT 240
 #define FONT_WIDTH 5
 #define FONT_HEIGHT 7
 
@@ -65,5 +67,7 @@ void OLED_SetTextCursor(OLED_HandleTypeDef *oled, uint8_t row, uint8_t col);
 
 // Инвертировать цвета дисплея
 void OLED_InvertColors(OLED_HandleTypeDef *oled, uint8_t invert);
+
+void Convert_to_565Colors(OLED_HandleTypeDef *oled, void* lcd_mem);
 
 #endif
