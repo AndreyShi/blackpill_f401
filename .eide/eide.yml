@@ -39,8 +39,7 @@ targets:
         - Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F
         - User
       libList: []
-    excludeList:
-      - User/adc.c
+    excludeList: []
     toolchain: GCC
     toolchainConfigMap:
       GCC:

@@ -28,6 +28,7 @@
 
 /* Private typedef -----------------------------------------------------------*/
 typedef StaticTask_t osStaticThreadDef_t;
+typedef StaticQueue_t osStaticMessageQDef_t;
 /* USER CODE BEGIN PTD */
 
 /* USER CODE END PTD */
@@ -43,6 +44,8 @@ typedef StaticTask_t osStaticThreadDef_t;
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
+ADC_HandleTypeDef hadc1;
+
 I2C_HandleTypeDef hi2c1;
 
 /* Definitions for CubeMx_task */
@@ -93,6 +96,29 @@ const osThreadAttr_t lcd_task_attributes = {
   .stack_size = sizeof(lcd_taskBuffer),
   .priority = (osPriority_t) osPriorityNormal,
 };
+/* Definitions for adc_task */
+osThreadId_t adc_taskHandle;
+uint32_t adc_taskBuffer[ 1024 ];
+osStaticThreadDef_t adc_taskControlBlock;
+const osThreadAttr_t adc_task_attributes = {
+  .name = "adc_task",
+  .cb_mem = &adc_taskControlBlock,
+  .cb_size = sizeof(adc_taskControlBlock),
+  .stack_mem = &adc_taskBuffer[0],
+  .stack_size = sizeof(adc_taskBuffer),
+  .priority = (osPriority_t) osPriorityNormal,
+};
+/* Definitions for vref_int_queue */
+osMessageQueueId_t vref_int_queueHandle;
+uint8_t vref_int_queueBuffer[ 1 * sizeof( float ) ];
+osStaticMessageQDef_t vref_int_queueControlBlock;
+const osMessageQueueAttr_t vref_int_queue_attributes = {
+  .name = "vref_int_queue",
+  .cb_mem = &vref_int_queueControlBlock,
+  .cb_size = sizeof(vref_int_queueControlBlock),
+  .mq_mem = &vref_int_queueBuffer,
+  .mq_size = sizeof(vref_int_queueBuffer)
+};
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -101,10 +127,12 @@ const osThreadAttr_t lcd_task_attributes = {
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_I2C1_Init(void);
+static void MX_ADC1_Init(void);
 void CubeMx_func(void *argument);
 extern void button_task_func(void *argument);
 extern void led_task_func(void *argument);
 extern void lcd_task_func(void *argument);
+extern void adc_task_func(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -144,6 +172,7 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_I2C1_Init();
+  MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
   
   /* USER CODE END 2 */
@@ -163,6 +192,10 @@ int main(void)
   /* start timers, add new ones, ... */
   /* USER CODE END RTOS_TIMERS */
 
+  /* Create the queue(s) */
+  /* creation of vref_int_queue */
+  vref_int_queueHandle = osMessageQueueNew (1, sizeof(float), &vref_int_queue_attributes);
+
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */
   /* USER CODE END RTOS_QUEUES */
@@ -179,6 +212,9 @@ int main(void)
 
   /* creation of lcd_task */
   lcd_taskHandle = osThreadNew(lcd_task_func, NULL, &lcd_task_attributes);
+
+  /* creation of adc_task */
+  adc_taskHandle = osThreadNew(adc_task_func, NULL, &adc_task_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -247,6 +283,58 @@ void SystemClock_Config(void)
   {
     Error_Handler();
   }
+}
+
+/**
+  * @brief ADC1 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_ADC1_Init(void)
+{
+
+  /* USER CODE BEGIN ADC1_Init 0 */
+
+  /* USER CODE END ADC1_Init 0 */
+
+  ADC_ChannelConfTypeDef sConfig = {0};
+
+  /* USER CODE BEGIN ADC1_Init 1 */
+
+  /* USER CODE END ADC1_Init 1 */
+
+  /** Configure the global features of the ADC (Clock, Resolution, Data Alignment and number of conversion)
+  */
+  hadc1.Instance = ADC1;
+  hadc1.Init.ClockPrescaler = ADC_CLOCK_SYNC_PCLK_DIV4;
+  hadc1.Init.Resolution = ADC_RESOLUTION_12B;
+  hadc1.Init.ScanConvMode = DISABLE;
+  hadc1.Init.ContinuousConvMode = DISABLE;
+  hadc1.Init.DiscontinuousConvMode = DISABLE;
+  hadc1.Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_NONE;
+  hadc1.Init.ExternalTrigConv = ADC_SOFTWARE_START;
+  hadc1.Init.DataAlign = ADC_DATAALIGN_RIGHT;
+  hadc1.Init.NbrOfConversion = 1;
+  hadc1.Init.DMAContinuousRequests = DISABLE;
+  hadc1.Init.EOCSelection = ADC_EOC_SINGLE_CONV;
+  if (HAL_ADC_Init(&hadc1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+
+  /** Configure for the selected ADC regular channel its corresponding rank in the sequencer and its sample time.
+  */
+  sConfig.Channel = ADC_CHANNEL_VREFINT;
+  sConfig.Rank = 1;
+  sConfig.SamplingTime = ADC_SAMPLETIME_3CYCLES;
+  if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN ADC1_Init 2 */
+
+  /* USER CODE END ADC1_Init 2 */
+
 }
 
 /**

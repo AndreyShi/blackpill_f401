@@ -1,3 +1,6 @@
+#include "FreeRTOS.h"
+#include "cmsis_os2.h"
+#include "queue.h"
 #include "lcd.h"
 #include <stdbool.h>
 #include "cmsis_os.h"
@@ -7,7 +10,11 @@
 #include "../Component/ssd1306.h"
 #include "../Component/ssd1306.c"
 
+//TO DO если обрывается функция upd_lcd ,то дисплей виснет, что то придумать чтоб это обойти 
+//ситуации когда передача по i2c Обрывается: сброс NRST
+
 extern I2C_HandleTypeDef hi2c1;
+extern osMessageQueueId_t vref_int_queueHandle;
 
 void init_lcd(void){
     OLED_Init(&oled, &hi2c1);
@@ -37,10 +44,12 @@ void lcd_task_func(void *argument){
     signed char t = 0;
     TickType_t xLastWakeTime = xTaskGetTickCount();
     init_lcd();
-    
+    float result = 0.0F;
     while(1){
-        print_lcd(0,2,"t: %.2f ",(float)t++); 
-        print_lcd(0,3,"s: %4d",uxTaskGetStackHighWaterMark(NULL));
+        xQueueReceive(vref_int_queueHandle, &result, 0);
+        print_lcd(0, 1, "stm vdda: %.2f", result);
+        print_lcd(0, 2,"t: %.2f ",(float)t++); 
+        print_lcd(0, 3,"s: %4d",uxTaskGetStackHighWaterMark(NULL));
         upd_lcd(); //18ms на скорости I2C 1MHz 
         //vTaskDelayUntil( &xLastWakeTime, pdMS_TO_TICKS( 100 ) ); // Стабильный период 100ms
         //osDelayUntil()
