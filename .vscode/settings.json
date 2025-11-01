@@ -9,6 +9,7 @@
         "usbd_ioreq.h": "c",
         "usbd_cdc_if.h": "c",
         "user.h": "c",
-        "ssd1306.h": "c"
+        "ssd1306.h": "c",
+        "mcp2515.h": "c"
     }
 }

@@ -1,5 +1,6 @@
 #include <stdint.h>
-
+#ifndef MCP2515_H
+#define MCP2515_H
 /* Defines ------------------------------------------------------------------*/
 // Команды MCP2515
 #define MCP2515_CMD_READ          0x03
@@ -233,3 +234,5 @@ int Handle_Negative_Response(uint8_t *data, uint8_t length);
 
 // Пример использования в main.c или в другом месте
 void example_usage(void);
+
+#endif

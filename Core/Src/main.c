@@ -48,6 +48,8 @@ ADC_HandleTypeDef hadc1;
 
 I2C_HandleTypeDef hi2c1;
 
+SPI_HandleTypeDef hspi1;
+
 /* Definitions for CubeMx_task */
 osThreadId_t CubeMx_taskHandle;
 uint32_t CubeMx_taskBuffer[ 512 ];
@@ -108,6 +110,18 @@ const osThreadAttr_t adc_task_attributes = {
   .stack_size = sizeof(adc_taskBuffer),
   .priority = (osPriority_t) osPriorityNormal,
 };
+/* Definitions for canbus_task */
+osThreadId_t canbus_taskHandle;
+uint32_t canbus_taskBuffer[ 512 ];
+osStaticThreadDef_t canbus_taskControlBlock;
+const osThreadAttr_t canbus_task_attributes = {
+  .name = "canbus_task",
+  .cb_mem = &canbus_taskControlBlock,
+  .cb_size = sizeof(canbus_taskControlBlock),
+  .stack_mem = &canbus_taskBuffer[0],
+  .stack_size = sizeof(canbus_taskBuffer),
+  .priority = (osPriority_t) osPriorityNormal,
+};
 /* Definitions for vref_int_queue */
 osMessageQueueId_t vref_int_queueHandle;
 uint8_t vref_int_queueBuffer[ 1 * sizeof( float ) ];
@@ -128,11 +142,13 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_I2C1_Init(void);
 static void MX_ADC1_Init(void);
+static void MX_SPI1_Init(void);
 void CubeMx_func(void *argument);
 extern void button_task_func(void *argument);
 extern void led_task_func(void *argument);
 extern void lcd_task_func(void *argument);
 extern void adc_task_func(void *argument);
+extern void canbus_task_func(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -173,6 +189,7 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C1_Init();
   MX_ADC1_Init();
+  MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
   
   /* USER CODE END 2 */
@@ -215,6 +232,9 @@ int main(void)
 
   /* creation of adc_task */
   adc_taskHandle = osThreadNew(adc_task_func, NULL, &adc_task_attributes);
+
+  /* creation of canbus_task */
+  canbus_taskHandle = osThreadNew(canbus_task_func, NULL, &canbus_task_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -372,6 +392,44 @@ static void MX_I2C1_Init(void)
 }
 
 /**
+  * @brief SPI1 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_SPI1_Init(void)
+{
+
+  /* USER CODE BEGIN SPI1_Init 0 */
+
+  /* USER CODE END SPI1_Init 0 */
+
+  /* USER CODE BEGIN SPI1_Init 1 */
+
+  /* USER CODE END SPI1_Init 1 */
+  /* SPI1 parameter configuration*/
+  hspi1.Instance = SPI1;
+  hspi1.Init.Mode = SPI_MODE_MASTER;
+  hspi1.Init.Direction = SPI_DIRECTION_2LINES;
+  hspi1.Init.DataSize = SPI_DATASIZE_8BIT;
+  hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
+  hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
+  hspi1.Init.NSS = SPI_NSS_SOFT;
+  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16;
+  hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
+  hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
+  hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+  hspi1.Init.CRCPolynomial = 10;
+  if (HAL_SPI_Init(&hspi1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN SPI1_Init 2 */
+
+  /* USER CODE END SPI1_Init 2 */
+
+}
+
+/**
   * @brief GPIO Initialization Function
   * @param None
   * @retval None
@@ -394,6 +452,9 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(debug_out_GPIO_Port, debug_out_Pin, GPIO_PIN_RESET);
 
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(CS__GPIO_Port, CS__Pin, GPIO_PIN_SET);
+
   /*Configure GPIO pin : blue_LED_Pin */
   GPIO_InitStruct.Pin = blue_LED_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
@@ -407,12 +468,12 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(INT_button_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : debug_out_Pin */
-  GPIO_InitStruct.Pin = debug_out_Pin;
+  /*Configure GPIO pins : debug_out_Pin CS__Pin */
+  GPIO_InitStruct.Pin = debug_out_Pin|CS__Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
-  HAL_GPIO_Init(debug_out_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /* EXTI interrupt init*/
   HAL_NVIC_SetPriority(EXTI0_IRQn, 5, 0);

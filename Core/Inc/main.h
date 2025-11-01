@@ -64,6 +64,8 @@ void Error_Handler(void);
 #define INT_button_EXTI_IRQn EXTI0_IRQn
 #define debug_out_Pin GPIO_PIN_1
 #define debug_out_GPIO_Port GPIOA
+#define CS__Pin GPIO_PIN_4
+#define CS__GPIO_Port GPIOA
 #define i2c_scl_Pin GPIO_PIN_6
 #define i2c_scl_GPIO_Port GPIOB
 #define i2c_sda_Pin GPIO_PIN_7
