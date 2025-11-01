@@ -15,10 +15,10 @@
 #define OLED_DATA 0x40
 
 // Размеры дисплея
-//#define OLED_WIDTH  128
-//#define OLED_HEIGHT  32
-#define OLED_WIDTH  320
-#define OLED_HEIGHT 240
+#define OLED_WIDTH  128
+#define OLED_HEIGHT  32
+//#define OLED_WIDTH  320
+//#define OLED_HEIGHT 240
 #define FONT_WIDTH 5
 #define FONT_HEIGHT 7
 
