@@ -134,6 +134,17 @@ const osMessageQueueAttr_t vref_int_queue_attributes = {
   .mq_mem = &vref_int_queueBuffer,
   .mq_size = sizeof(vref_int_queueBuffer)
 };
+/* Definitions for debug_queue */
+osMessageQueueId_t debug_queueHandle;
+uint8_t debugBuffer[ 1 * sizeof( uint32_t ) ];
+osStaticMessageQDef_t debugControlBlock;
+const osMessageQueueAttr_t debug_queue_attributes = {
+  .name = "debug_queue",
+  .cb_mem = &debugControlBlock,
+  .cb_size = sizeof(debugControlBlock),
+  .mq_mem = &debugBuffer,
+  .mq_size = sizeof(debugBuffer)
+};
 /* Definitions for xShutdownSemaphore */
 osSemaphoreId_t xShutdownSemaphoreHandle;
 osStaticSemaphoreDef_t xShutdownSemaphoreControlBlock;
@@ -225,6 +236,9 @@ int main(void)
   /* Create the queue(s) */
   /* creation of vref_int_queue */
   vref_int_queueHandle = osMessageQueueNew (1, sizeof(float), &vref_int_queue_attributes);
+
+  /* creation of debug_queue */
+  debug_queueHandle = osMessageQueueNew (1, sizeof(uint32_t), &debug_queue_attributes);
 
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */
@@ -475,11 +489,11 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(blue_LED_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : INT_button_Pin */
-  GPIO_InitStruct.Pin = INT_button_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
+  /*Configure GPIO pin : user_button_Pin */
+  GPIO_InitStruct.Pin = user_button_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(INT_button_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(user_button_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : debug_out_Pin CS__Pin */
   GPIO_InitStruct.Pin = debug_out_Pin|CS__Pin;
@@ -487,10 +501,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-  /* EXTI interrupt init*/
-  HAL_NVIC_SetPriority(EXTI0_IRQn, 5, 0);
-  HAL_NVIC_EnableIRQ(EXTI0_IRQn);
 
 /* USER CODE BEGIN MX_GPIO_Init_2 */
 /* USER CODE END MX_GPIO_Init_2 */

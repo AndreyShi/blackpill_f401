@@ -21,6 +21,7 @@
 extern I2C_HandleTypeDef hi2c1;
 extern osMessageQueueId_t vref_int_queueHandle;
 extern osSemaphoreId_t xShutdownSemaphoreHandle;
+extern osMessageQueueId_t debug_queueHandle;
 
 void init_lcd(void){
     OLED_Init(&oled, &hi2c1);
@@ -51,11 +52,14 @@ void lcd_task_func(void *argument){
     TickType_t xLastWakeTime = xTaskGetTickCount();
     init_lcd();
     float result = 0.0F;
+    int holding_tick = 0;
     while(1){
         xQueueReceive(vref_int_queueHandle, &result, 0);
         print_lcd(0, 1, "stm vdda: %.2f", result);
         print_lcd(0, 2,"t: %.2f ",(float)t++); 
         print_lcd(0, 3,"s: %4d",uxTaskGetStackHighWaterMark(NULL));
+        xQueueReceive(debug_queueHandle, &holding_tick, 0);
+        print_lcd(0, 0,"ht: %4d ",holding_tick);
         upd_lcd(); //18ms на скорости I2C 1MHz 
         //vTaskDelayUntil( &xLastWakeTime, pdMS_TO_TICKS( 100 ) ); // Стабильный период 100ms
         //osDelayUntil()
@@ -67,7 +71,7 @@ void lcd_task_func(void *argument){
             upd_lcd();
             osDelay(1000);
             HAL_NVIC_SystemReset();
-            break;
+            while(1){osDelay(1);}
         }
     }
 }

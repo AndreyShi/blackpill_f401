@@ -59,9 +59,8 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define blue_LED_Pin GPIO_PIN_13
 #define blue_LED_GPIO_Port GPIOC
-#define INT_button_Pin GPIO_PIN_0
-#define INT_button_GPIO_Port GPIOA
-#define INT_button_EXTI_IRQn EXTI0_IRQn
+#define user_button_Pin GPIO_PIN_0
+#define user_button_GPIO_Port GPIOA
 #define debug_out_Pin GPIO_PIN_1
 #define debug_out_GPIO_Port GPIOA
 #define CS__Pin GPIO_PIN_4
