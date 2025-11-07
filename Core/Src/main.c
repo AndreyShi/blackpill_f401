@@ -29,6 +29,7 @@
 /* Private typedef -----------------------------------------------------------*/
 typedef StaticTask_t osStaticThreadDef_t;
 typedef StaticQueue_t osStaticMessageQDef_t;
+typedef StaticSemaphore_t osStaticSemaphoreDef_t;
 /* USER CODE BEGIN PTD */
 
 /* USER CODE END PTD */
@@ -133,6 +134,14 @@ const osMessageQueueAttr_t vref_int_queue_attributes = {
   .mq_mem = &vref_int_queueBuffer,
   .mq_size = sizeof(vref_int_queueBuffer)
 };
+/* Definitions for xShutdownSemaphore */
+osSemaphoreId_t xShutdownSemaphoreHandle;
+osStaticSemaphoreDef_t xShutdownSemaphoreControlBlock;
+const osSemaphoreAttr_t xShutdownSemaphore_attributes = {
+  .name = "xShutdownSemaphore",
+  .cb_mem = &xShutdownSemaphoreControlBlock,
+  .cb_size = sizeof(xShutdownSemaphoreControlBlock),
+};
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -200,6 +209,10 @@ int main(void)
   /* USER CODE BEGIN RTOS_MUTEX */
   /* add mutexes, ... */
   /* USER CODE END RTOS_MUTEX */
+
+  /* Create the semaphores(s) */
+  /* creation of xShutdownSemaphore */
+  xShutdownSemaphoreHandle = osSemaphoreNew(1, 0, &xShutdownSemaphore_attributes);
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* add semaphores, ... */
@@ -457,7 +470,7 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin : blue_LED_Pin */
   GPIO_InitStruct.Pin = blue_LED_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_OD;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(blue_LED_GPIO_Port, &GPIO_InitStruct);

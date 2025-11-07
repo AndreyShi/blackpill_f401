@@ -1,6 +1,8 @@
 #include "FreeRTOS.h"
 #include "cmsis_os2.h"
 #include "queue.h"
+#include "semphr.h"
+
 #include "lcd.h"
 #include <stdbool.h>
 #include "cmsis_os.h"
@@ -18,6 +20,7 @@
 
 extern I2C_HandleTypeDef hi2c1;
 extern osMessageQueueId_t vref_int_queueHandle;
+extern osSemaphoreId_t xShutdownSemaphoreHandle;
 
 void init_lcd(void){
     OLED_Init(&oled, &hi2c1);
@@ -57,6 +60,15 @@ void lcd_task_func(void *argument){
         //vTaskDelayUntil( &xLastWakeTime, pdMS_TO_TICKS( 100 ) ); // Стабильный период 100ms
         //osDelayUntil()
         osDelay(1);
+        if(xSemaphoreTake(xShutdownSemaphoreHandle, 0) == pdTRUE) {
+            // Получили сигнал завершения
+            memset(oled.buffer, 0, sizeof(oled.buffer));
+            print_lcd(8,1,"RESET");
+            upd_lcd();
+            osDelay(1000);
+            HAL_NVIC_SystemReset();
+            break;
+        }
     }
 }
 
