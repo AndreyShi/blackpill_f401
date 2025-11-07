@@ -69,9 +69,8 @@ void lcd_task_func(void *argument){
             memset(oled.buffer, 0, sizeof(oled.buffer));
             print_lcd(8,1,"RESET");
             upd_lcd();
-            osDelay(1000);
+            osDelay(500);// задержка для принятия решения: держим дальше(входим в загрузчик) или отпускаем(просто сброс)
             HAL_NVIC_SystemReset();
-            while(1){osDelay(1);}
         }
     }
 }

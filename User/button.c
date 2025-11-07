@@ -44,7 +44,7 @@ void button_task_func(void *argument){
            if(holding_tick >= 100){
                // Даем семафор для сигнала завершения
                xSemaphoreGive(xShutdownSemaphoreHandle);
-               holding_tick = -1000;
+               holding_tick = 0;
            }
        } 
        osDelay(10);
