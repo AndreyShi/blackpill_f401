@@ -144,6 +144,17 @@ const osMessageQueueAttr_t debug_queue_attributes = {
   .mq_mem = &debugBuffer,
   .mq_size = sizeof(debugBuffer)
 };
+/* Definitions for mempage_queue */
+osMessageQueueId_t mempage_queueHandle;
+uint8_t mempage_queueBuffer[ 1 * sizeof( int ) ];
+osStaticMessageQDef_t mempage_queueControlBlock;
+const osMessageQueueAttr_t mempage_queue_attributes = {
+  .name = "mempage_queue",
+  .cb_mem = &mempage_queueControlBlock,
+  .cb_size = sizeof(mempage_queueControlBlock),
+  .mq_mem = &mempage_queueBuffer,
+  .mq_size = sizeof(mempage_queueBuffer)
+};
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -226,6 +237,9 @@ int main(void)
 
   /* creation of debug_queue */
   debug_queueHandle = osMessageQueueNew (1, sizeof(uint32_t), &debug_queue_attributes);
+
+  /* creation of mempage_queue */
+  mempage_queueHandle = osMessageQueueNew (1, sizeof(int), &mempage_queue_attributes);
 
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */

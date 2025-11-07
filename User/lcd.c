@@ -22,6 +22,7 @@ extern I2C_HandleTypeDef hi2c1;
 extern osMessageQueueId_t vref_int_queueHandle;
 extern osSemaphoreId_t xShutdownSemaphoreHandle;
 extern osMessageQueueId_t debug_queueHandle;
+extern osMessageQueueId_t mempage_queueHandle;
 
 void init_lcd(void){
     OLED_Init(&oled, &hi2c1);
@@ -53,19 +54,27 @@ void lcd_task_func(void *argument){
     init_lcd();
     float result = 0.0F;
     int holding_tick = 0;
+    int mempage = 0;
+
     while(1){
         xQueueReceive(vref_int_queueHandle, &result, 0);
         print_lcd(0, 1, "stm vdda: %.2f", result);
         print_lcd(0, 2,"t: %.2f ",(float)t++); 
-        print_lcd(0, 3,"s: %4d",uxTaskGetStackHighWaterMark(NULL));
+        xQueueReceive(mempage_queueHandle, &mempage, 0);
+        oled.mempage = mempage;
+        print_lcd(0, 3,"m: %4d",mempage);
         xQueueReceive(debug_queueHandle, &holding_tick, 0);
         print_lcd(0, 0,"ht: %4d ",holding_tick);
+
+        print_lcd(0, 6," 6th string");
+
         upd_lcd(); //18ms на скорости I2C 1MHz 
         //vTaskDelayUntil( &xLastWakeTime, pdMS_TO_TICKS( 100 ) ); // Стабильный период 100ms
         //osDelayUntil()
         osDelay(1);
         if(holding_tick == 100) {
             // Получили сигнал завершения
+            oled.mempage = 0;
             memset(oled.buffer, 0, sizeof(oled.buffer));
             print_lcd(8,1,"RESET");
             upd_lcd();

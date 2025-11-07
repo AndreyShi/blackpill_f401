@@ -11,6 +11,7 @@ extern osThreadId_t led_taskHandle;
 extern osThreadId_t button_taskHandle;
 extern osSemaphoreId_t xShutdownSemaphoreHandle;
 extern osMessageQueueId_t debug_queueHandle;
+extern osMessageQueueId_t mempage_queueHandle;
 /*
 TODO реализовать функцию отрабоки дребезка при отпускании максимальный дребезг 700 мкс
 */
@@ -25,6 +26,7 @@ void button_task_func(void *argument){
     GPIO_PinState cur = GPIO_PIN_SET;
     GPIO_PinState prev = GPIO_PIN_SET;
     int holding_tick = 0;
+    int mempage = 0;
 
     while(1){
        cur = HAL_GPIO_ReadPin(user_button_GPIO_Port, user_button_Pin);
@@ -34,6 +36,8 @@ void button_task_func(void *argument){
           if(cur == GPIO_PIN_SET){ 
                 printf("cur == GPIO_PIN_SET\n");
                 xTaskNotifyGive(led_taskHandle);
+                mempage = ~mempage & 0x1;
+                xQueueSend(mempage_queueHandle, &mempage,0);
           }else if(cur == GPIO_PIN_RESET){ 
                 printf("cur == GPIO_PIN_RESET\n");
                 holding_tick = 0;
@@ -44,9 +48,9 @@ void button_task_func(void *argument){
            holding_tick++;
            xQueueOverwrite(debug_queueHandle, &holding_tick);
        }
-       DWT_Delay(0.002);
-       HAL_GPIO_WritePin(debug_out_GPIO_Port,debug_out_Pin,RESET); 
+       //DWT_Delay(0.002);
+       //HAL_GPIO_WritePin(debug_out_GPIO_Port,debug_out_Pin,RESET); 
        osDelay(10);
-       HAL_GPIO_WritePin(debug_out_GPIO_Port,debug_out_Pin,SET); 
+       //HAL_GPIO_WritePin(debug_out_GPIO_Port,debug_out_Pin,SET); 
     }
 }
