@@ -29,7 +29,6 @@
 /* Private typedef -----------------------------------------------------------*/
 typedef StaticTask_t osStaticThreadDef_t;
 typedef StaticQueue_t osStaticMessageQDef_t;
-typedef StaticSemaphore_t osStaticSemaphoreDef_t;
 /* USER CODE BEGIN PTD */
 
 /* USER CODE END PTD */
@@ -145,14 +144,6 @@ const osMessageQueueAttr_t debug_queue_attributes = {
   .mq_mem = &debugBuffer,
   .mq_size = sizeof(debugBuffer)
 };
-/* Definitions for xShutdownSemaphore */
-osSemaphoreId_t xShutdownSemaphoreHandle;
-osStaticSemaphoreDef_t xShutdownSemaphoreControlBlock;
-const osSemaphoreAttr_t xShutdownSemaphore_attributes = {
-  .name = "xShutdownSemaphore",
-  .cb_mem = &xShutdownSemaphoreControlBlock,
-  .cb_size = sizeof(xShutdownSemaphoreControlBlock),
-};
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -220,10 +211,6 @@ int main(void)
   /* USER CODE BEGIN RTOS_MUTEX */
   /* add mutexes, ... */
   /* USER CODE END RTOS_MUTEX */
-
-  /* Create the semaphores(s) */
-  /* creation of xShutdownSemaphore */
-  xShutdownSemaphoreHandle = osSemaphoreNew(1, 0, &xShutdownSemaphore_attributes);
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* add semaphores, ... */

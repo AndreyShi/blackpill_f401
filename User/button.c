@@ -40,15 +40,13 @@ void button_task_func(void *argument){
           }
        }
        //состояние удержания кнопки GPIO_PIN_RESET
-       if(cur == GPIO_PIN_RESET){
+       if(cur == GPIO_PIN_RESET && holding_tick < 100){
            holding_tick++;
-           xQueueSend(debug_queueHandle, &holding_tick, 0);
-           if(holding_tick >= 100){
-               // Даем семафор для сигнала завершения
-               xSemaphoreGive(xShutdownSemaphoreHandle);
-               holding_tick = 0;
-           }
-       } 
+           xQueueOverwrite(debug_queueHandle, &holding_tick);
+       }
+       DWT_Delay(0.002);
+       HAL_GPIO_WritePin(debug_out_GPIO_Port,debug_out_Pin,RESET); 
        osDelay(10);
+       HAL_GPIO_WritePin(debug_out_GPIO_Port,debug_out_Pin,SET); 
     }
 }

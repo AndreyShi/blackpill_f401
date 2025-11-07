@@ -64,7 +64,7 @@ void lcd_task_func(void *argument){
         //vTaskDelayUntil( &xLastWakeTime, pdMS_TO_TICKS( 100 ) ); // Стабильный период 100ms
         //osDelayUntil()
         osDelay(1);
-        if(xSemaphoreTake(xShutdownSemaphoreHandle, 0) == pdTRUE) {
+        if(holding_tick == 100) {
             // Получили сигнал завершения
             memset(oled.buffer, 0, sizeof(oled.buffer));
             print_lcd(8,1,"RESET");
