@@ -20,6 +20,8 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
 }
 
 void button_task_func(void *argument){
+    //сигнал с не нажатой кнопкой равен GPIO_PIN_SET
+    //кнопка нажата GPIO_PIN_RESET
     GPIO_PinState cur = GPIO_PIN_SET;
     GPIO_PinState prev = GPIO_PIN_SET;
     int holding_tick = 0;
