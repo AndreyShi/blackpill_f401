@@ -79,7 +79,9 @@ void canbus_task_func(void *argument){
               xQueueOverwrite(rpm_Queue, &engine_rpm);
           }
         }else{ xQueueOverwrite(rpm_error_Queue, &(const char*){"rpm: -    "}); }  
-
+        
+        //TO DO coolant не считывается проверить
+        //одиночный запрос только coolant, проверить запрос coolant + Check Engine 
         //Отправляем запрос COOLANT
         MCP2515_Send_OBD_Request(CAN_OBD_REQUEST_ID, PID_COOLANT_TEMP);  
         if(MCP2515_Read_Message_Polling_FreeRTOS(rx_data, PID_COOLANT_TEMP, 50) > 0){
