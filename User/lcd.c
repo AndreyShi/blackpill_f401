@@ -23,6 +23,12 @@ extern osMessageQueueId_t vref_int_queueHandle;
 extern osSemaphoreId_t xShutdownSemaphoreHandle;
 extern osMessageQueueId_t debug_queueHandle;
 extern osMessageQueueId_t mempage_queueHandle;
+extern QueueHandle_t rpm_Queue;
+extern QueueHandle_t rpm_error_Queue;
+extern QueueHandle_t coolant_Queue;
+extern QueueHandle_t coolant_error_Queue;
+extern QueueHandle_t checkengine_Queue;
+extern QueueHandle_t checkengine_error_Queue;
 
 void init_lcd(void){
     OLED_Init(&oled, &hi2c1);
