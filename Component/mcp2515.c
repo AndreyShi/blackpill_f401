@@ -31,7 +31,7 @@ uint8_t MCP2515_Read_Register(uint8_t reg_addr)
   // Выполняем полнодуплексную передачу.
   // HAL_SPI_TransmitReceive блокирующая, работает идеально для такого сценария.
   HAL_GPIO_WritePin(CS__GPIO_Port, CS__Pin, GPIO_PIN_RESET);
-  HAL_SPI_TransmitReceive(&hspi1, tx_data, rx_data, 3, HAL_MAX_DELAY);
+  HAL_SPI_TransmitReceive(&hspi1, tx_data, rx_data, 3, 100);
   HAL_GPIO_WritePin(CS__GPIO_Port, CS__Pin, GPIO_PIN_SET);
 
   // Анализируем принятые данные:
@@ -51,7 +51,7 @@ void MCP2515_Write_Register(uint8_t reg_addr,uint8_t reg_data){
   uint8_t pData[3] = {MCP2515_CMD_WRITE,reg_addr, reg_data};
 
   HAL_GPIO_WritePin(CS__GPIO_Port, CS__Pin, GPIO_PIN_RESET);
-  HAL_SPI_Transmit(&hspi1, pData, 3, HAL_MAX_DELAY);
+  HAL_SPI_Transmit(&hspi1, pData, 3, 100);
   HAL_GPIO_WritePin(CS__GPIO_Port, CS__Pin, GPIO_PIN_SET);
 }
 
@@ -78,7 +78,7 @@ void MCP2515_Read_Registers(uint8_t start_reg_addr, uint8_t *buffer, uint8_t cou
 
   // Выполняем передачу. Длина = 2 байта (команда+адрес) + количество запрашиваемых байт.
   HAL_GPIO_WritePin(CS__GPIO_Port, CS__Pin, GPIO_PIN_RESET);
-  HAL_SPI_TransmitReceive(&hspi1, tx_data, rx_data, 2 + count, HAL_MAX_DELAY);
+  HAL_SPI_TransmitReceive(&hspi1, tx_data, rx_data, 2 + count, 100);
   HAL_GPIO_WritePin(CS__GPIO_Port, CS__Pin, GPIO_PIN_SET);
   // Копируем полезные данные из приемного буфера в выходной буфер.
   // Первые 2 байта (rx_data[0] и rx_data[1]) - мусор.
@@ -175,7 +175,7 @@ void MCP2515_Send_ISO27145_TXB0_Extended(uint32_t can_id, uint8_t *data, uint8_t
   // RTS для TXB0
   uint8_t rts_cmd = MCP2515_CMD_RTS_TX0;
   HAL_GPIO_WritePin(CS__GPIO_Port, CS__Pin, GPIO_PIN_RESET);
-  HAL_SPI_Transmit(&hspi1, &rts_cmd, 1, HAL_MAX_DELAY);
+  HAL_SPI_Transmit(&hspi1, &rts_cmd, 1, 100);
   HAL_GPIO_WritePin(CS__GPIO_Port, CS__Pin, GPIO_PIN_SET);
 }
 
@@ -277,7 +277,7 @@ void MCP2515_Send_OBD_Request(uint16_t can_id, uint8_t pid) {
   // 4. Запрашиваем отправку (RTS) для буфера TXB0
   uint8_t rts_cmd = MCP2515_CMD_RTS_TX0;
   HAL_GPIO_WritePin(CS__GPIO_Port, CS__Pin, GPIO_PIN_RESET);
-  HAL_SPI_Transmit(&hspi1, &rts_cmd, 1, HAL_MAX_DELAY);
+  HAL_SPI_Transmit(&hspi1, &rts_cmd, 1, 100);
   HAL_GPIO_WritePin(CS__GPIO_Port, CS__Pin, GPIO_PIN_SET);
 }
 
