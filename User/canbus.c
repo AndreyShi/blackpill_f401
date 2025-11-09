@@ -5,6 +5,8 @@
 #include "../Component/mcp2515.h"
 #include "../Component/mcp2515.c"
 
+#include "user.h"
+
 QueueHandle_t rpm_Queue;
 QueueHandle_t rpm_error_Queue;
 
@@ -54,6 +56,13 @@ void canbus_task_func(void *argument){
 
     checkengine_Queue = xQueueCreate(1, sizeof(char));
     checkengine_error_Queue = xQueueCreate(1, sizeof(const char*));
+    /*
+    while(1){
+    MCP2515_Write_Register(MCP2515_REG_CANCTRL, 0x80);
+    print_terminal("MCP2515_REG_CANCTRL: %d\n", MCP2515_Read_Register(MCP2515_REG_CANCTRL));
+    osDelay(1000);
+    }
+    */
 
     MCP2515_Init_ISO15765();
      
