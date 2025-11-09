@@ -61,6 +61,8 @@ void lcd_task_func(void *argument){
     float result = 0.0F;
     int holding_tick = 0;
     int mempage = 0;
+    const char* null_message = "NULL";
+    const char* er_message = NULL; 
 
     while(1){
         xQueueReceive(vref_int_queueHandle, &result, 0);
@@ -71,8 +73,27 @@ void lcd_task_func(void *argument){
         print_lcd(0, 3,"m: %4d",mempage);
         xQueueReceive(debug_queueHandle, &holding_tick, 0);
         print_lcd(0, 0,"ht: %4d ",holding_tick);
+        
+        er_message = null_message; 
+        if(xQueueReceive(rpm_error_Queue, &er_message, 0) == pdFAIL){
+            float rpm = -1.0F;
+            xQueueReceive(rpm_Queue, &rpm, 0);
+            print_lcd(0, 4, "rpm: %6.1f", rpm);
+        }else{ print_lcd(0, 4, er_message);}
 
-        print_lcd(0, 6," 6th string");
+        er_message = null_message;
+        if(xQueueReceive(coolant_error_Queue, &er_message, 0) == pdFAIL){
+            float coolant = -2.0F;
+            xQueueReceive(coolant_Queue, &coolant, 0);
+            print_lcd(0, 5, "coolant: %5.1f", coolant);
+        }else{ print_lcd(0, 5, er_message);}
+
+        er_message = null_message;
+        if(xQueueReceive(checkengine_error_Queue, &er_message, 0) == pdFAIL){
+            signed char checkengine = -3;
+            xQueueReceive(checkengine_Queue, &checkengine, 0);
+            print_lcd(0, 6, "check: %2d", checkengine);
+        }else{ print_lcd(0, 6, er_message);}
 
         upd_lcd(); //18ms на скорости I2C 1MHz 
         //vTaskDelayUntil( &xLastWakeTime, pdMS_TO_TICKS( 100 ) ); // Стабильный период 100ms
