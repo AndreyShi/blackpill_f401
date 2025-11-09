@@ -62,9 +62,9 @@ void lcd_task_func(void *argument){
     int holding_tick = 0;
     int mempage = 0;
     const char* er_message = "NULL"; 
-    float rpm = -1.0F;
-    float coolant = -1.0F;
-    signed char checkengine = -1;
+    float rpm = 0.0F;
+    float coolant = 0.0F;
+    signed char checkengine = 0;
 
     while(1){
         xQueueReceive(vref_int_queueHandle, &result, 0);
