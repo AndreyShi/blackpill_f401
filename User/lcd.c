@@ -61,8 +61,10 @@ void lcd_task_func(void *argument){
     float result = 0.0F;
     int holding_tick = 0;
     int mempage = 0;
-    const char* null_message = "NULL";
-    const char* er_message = NULL; 
+    const char* er_message = "NULL"; 
+    float rpm = -1.0F;
+    float coolant = -1.0F;
+    signed char checkengine = -1;
 
     while(1){
         xQueueReceive(vref_int_queueHandle, &result, 0);
@@ -74,23 +76,17 @@ void lcd_task_func(void *argument){
         xQueueReceive(debug_queueHandle, &holding_tick, 0);
         print_lcd(0, 0,"ht: %4d ",holding_tick);
         
-        er_message = null_message; 
-        if(xQueueReceive(rpm_error_Queue, &er_message, 0) == pdFAIL){
-            float rpm = -1.0F;
+        if(xQueuePeek(rpm_error_Queue, &er_message, 0) == pdFAIL){
             xQueueReceive(rpm_Queue, &rpm, 0);
             print_lcd(0, 4, "rpm: %6.1f", rpm);
         }else{ print_lcd(0, 4, er_message);}
 
-        er_message = null_message;
-        if(xQueueReceive(coolant_error_Queue, &er_message, 0) == pdFAIL){
-            float coolant = -2.0F;
+        if(xQueuePeek(coolant_error_Queue, &er_message, 0) == pdFAIL){
             xQueueReceive(coolant_Queue, &coolant, 0);
             print_lcd(0, 5, "coolant: %5.1f", coolant);
         }else{ print_lcd(0, 5, er_message);}
 
-        er_message = null_message;
-        if(xQueueReceive(checkengine_error_Queue, &er_message, 0) == pdFAIL){
-            signed char checkengine = -3;
+        if(xQueuePeek(checkengine_error_Queue, &er_message, 0) == pdFAIL){
             xQueueReceive(checkengine_Queue, &checkengine, 0);
             print_lcd(0, 6, "check: %2d", checkengine);
         }else{ print_lcd(0, 6, er_message);}

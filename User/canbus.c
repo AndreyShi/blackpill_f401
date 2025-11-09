@@ -14,6 +14,36 @@ QueueHandle_t coolant_error_Queue;
 QueueHandle_t checkengine_Queue;
 QueueHandle_t checkengine_error_Queue;
 
+/**
+  * @brief  Проверка и чтение принятого сообщения (режим опроса)
+  * @param  data: указатель на буфер для данных (минимум 8 байт)
+  * @retval 0 - сообщения нет, >0 - количество принятых байт
+  */
+uint8_t MCP2515_Read_Message_Polling_FreeRTOS(uint8_t *data, uint8_t pid, uint32_t timeout) {
+  uint32_t wait_start = osKernelGetTickCount();
+
+  while((osKernelGetTickCount() - wait_start) < timeout){
+    // ОПРОС флага принятия сообщения в регистре CANINTF (бит 0 - RX0IF)
+      if (MCP2515_Read_Register(MCP2515_REG_CANINTF) & 0x01) {
+        
+        // Читаем DLC чтобы узнать длину данных
+        uint8_t dlc = MCP2515_Read_Register(MCP2515_REG_RXB0DLC) & 0x0F;
+        
+        // Читаем данные из буфера RXB0
+        for (int i = 0; i < dlc; i++) {
+          data[i] = MCP2515_Read_Register(MCP2515_REG_RXB0D0 + i);
+        }
+        
+        // !!! ВАЖНО: Сбрасываем флаг вручную, записывая 0 в бит RX0IF !!!
+        MCP2515_Write_Register(MCP2515_REG_CANINTF, 0x00);
+        if(data[2] == pid)
+            { return dlc;} // Возвращаем количество принятых байт
+      }
+      osDelay(1);
+  }
+  return 0; // Сообщения нет
+}
+
 void canbus_task_func(void *argument){
 
     rpm_Queue = xQueueCreate(1, sizeof(float));
@@ -31,7 +61,7 @@ void canbus_task_func(void *argument){
         uint8_t rx_data[8] = {0};
 
         MCP2515_Send_OBD_Request(CAN_OBD_REQUEST_ID, PID_ENGINE_RPM); 
-        uint8_t data_length = MCP2515_Read_Message_Polling(rx_data, PID_ENGINE_RPM, 50);
+        uint8_t data_length = MCP2515_Read_Message_Polling_FreeRTOS(rx_data, PID_ENGINE_RPM, 50);
         if (data_length > 0) {
           if(Handle_Negative_Response(rx_data, 8)){
               xQueueOverwrite(rpm_error_Queue, &(const char*){"rpm: er    "});
@@ -39,30 +69,30 @@ void canbus_task_func(void *argument){
               float engine_rpm = Parse_Engine_RPM(rx_data, 8);
               xQueueOverwrite(rpm_Queue, &engine_rpm);
           }
-        }else{ xQueueOverwrite(rpm_error_Queue, &(const char*){"rmp: not response"}); }  
+        }else{ xQueueOverwrite(rpm_error_Queue, &(const char*){"rpm: -    "}); }  
 
         //Отправляем запрос COOLANT
         MCP2515_Send_OBD_Request(CAN_OBD_REQUEST_ID, PID_COOLANT_TEMP);  
-        if(MCP2515_Read_Message_Polling(rx_data, PID_COOLANT_TEMP, 50) > 0){
+        if(MCP2515_Read_Message_Polling_FreeRTOS(rx_data, PID_COOLANT_TEMP, 50) > 0){
           if(Handle_Negative_Response(rx_data, 8)){
-              xQueueOverwrite(coolant_error_Queue, &(const char*){"t: er   "});
+              xQueueOverwrite(coolant_error_Queue, &(const char*){"coolant: er    "});
           }else{
               float t = Parse_Coolant_Temperature(rx_data,8);
               xQueueOverwrite(coolant_Queue, &t);
           }
-        }else{ xQueueOverwrite(coolant_error_Queue, &(const char*){"t: not response"});}  
+        }else{ xQueueOverwrite(coolant_error_Queue, &(const char*){"coolant: -    "});}  
  
         //Отправляем запрос Check Engine
         MCP2515_Send_OBD_Request(CAN_OBD_REQUEST_ID, PID_DTC_STATUS); 
-        if(MCP2515_Read_Message_Polling(rx_data, PID_DTC_STATUS, 50) > 0){
+        if(MCP2515_Read_Message_Polling_FreeRTOS(rx_data, PID_DTC_STATUS, 50) > 0){
           if(Handle_Negative_Response(rx_data, 8)){
-              xQueueOverwrite(checkengine_error_Queue, &(const char*){"check: er"});
+              xQueueOverwrite(checkengine_error_Queue, &(const char*){"check: er    "});
           }else{
               DTC_Status dt = Parse_DTC_Status(rx_data,8);
               xQueueOverwrite(checkengine_Queue, &dt.mil_status);
           }
-        }else{ xQueueOverwrite(checkengine_error_Queue, &(const char*){"check: not response"});}
+        }else{ xQueueOverwrite(checkengine_error_Queue, &(const char*){"check: -    "});}
 
-        osDelay(10);
+        osDelay(100);
     }
 }
