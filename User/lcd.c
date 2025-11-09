@@ -55,9 +55,8 @@ void upd_lcd(void){
 
 void lcd_task_func(void *argument){
 
-    signed char t = 0;
-    TickType_t xLastWakeTime = xTaskGetTickCount();
     init_lcd();
+    signed char t = 0;
     float result = 0.0F;
     int holding_tick = 0;
     int mempage = 0;
@@ -65,11 +64,15 @@ void lcd_task_func(void *argument){
     float rpm = 0.0F;
     float coolant = 0.0F;
     signed char checkengine = 0;
+    uint32_t last_time = osKernelGetTickCount();
 
     while(1){
         xQueueReceive(vref_int_queueHandle, &result, 0);
-        print_lcd(0, 1, "stm vdda: %.2f", result);
-        print_lcd(0, 2,"t: %.2f ",(float)t++); 
+        print_lcd(0, 1, "vdda: %.2f", result);
+        uint32_t current_time = osKernelGetTickCount();
+        uint32_t full_time = current_time - last_time;
+        last_time = current_time;
+        print_lcd(0, 2,"t: %2d %4d", full_time, t++); 
         xQueueReceive(mempage_queueHandle, &mempage, 0);
         oled.mempage = mempage;
         print_lcd(0, 3,"m: %4d",mempage);
