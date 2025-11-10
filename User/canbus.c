@@ -80,6 +80,7 @@ void canbus_task_func(void *argument){
           }
         }else{ xQueueOverwrite(rpm_error_Queue, &(const char*){"rpm: -    "}); }  
         
+        osDelay(10); //задержка для восстановления MCP2515
         //TO DO coolant не считывается проверить
         //одиночный запрос только coolant, проверить запрос coolant + Check Engine 
         //Отправляем запрос COOLANT
@@ -92,7 +93,8 @@ void canbus_task_func(void *argument){
               xQueueOverwrite(coolant_Queue, &t);
           }
         }else{ xQueueOverwrite(coolant_error_Queue, &(const char*){"coolant: -    "});}  
- 
+        
+        osDelay(10); //задержка для восстановления MCP2515
         //Отправляем запрос Check Engine
         MCP2515_Send_OBD_Request(CAN_OBD_REQUEST_ID, PID_DTC_STATUS); 
         if(MCP2515_Read_Message_Polling_FreeRTOS(rx_data, PID_DTC_STATUS, 50) > 0){
